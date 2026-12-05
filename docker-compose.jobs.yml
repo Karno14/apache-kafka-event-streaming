@@ -1,0 +1,44 @@
+x-etl-common: &etl-common
+  image: apache/airflow:2.9.1-python3.11
+  user: airflow
+  working_dir: /app
+  volumes:
+    - .:/app
+  restart: unless-stopped
+  networks:
+    - negarabank-net
+    - belajar-ssis_default
+
+services:
+  etl-event-streaming:
+    <<: *etl-common
+    container_name: etl-event-streaming-transactions
+    command: >
+      bash -c "pip install --quiet --no-cache-dir kafka-python keyring keyrings.cryptfile &&
+      python -m src.main --job-code EVENT_STREAMING_TRANSACTIONS"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      DB_HOST_POST: postgres-db
+      DB_PORT_POST: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      LOG_FILE_PATH: logs/event_streaming_transactions.log
+
+  etl-debezium:
+    <<: *etl-common
+    container_name: etl-debezium-transactions
+    command: >
+      bash -c "pip install --quiet --no-cache-dir kafka-python keyring keyrings.cryptfile &&
+      python -m src.main --job-code DEBEZIUM_TRANSACTIONS_ETL"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      DB_HOST_POST: postgres-db
+      DB_PORT_POST: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_CONNECT_URL: http://negarabank-debezium-connect:8083
+      LOG_FILE_PATH: logs/debezium_transactions.log
+
+networks:
+  negarabank-net:
+    external: true
+  belajar-ssis_default:
+    external: true

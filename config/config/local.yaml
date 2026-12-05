@@ -29,6 +29,21 @@ KAFKA:
   CONSUMER_BATCH_SIZE: 500
   POLL_INTERVAL_SECONDS: 1.0
 
+# ── Kafka Connect (Debezium PostgreSQL CDC) ─────────────────────────
+KAFKA_CONNECT:
+  URL: http://localhost:8083
+  CONNECTOR_NAME: bronze-transactions-pg-cdc
+  DB_HOST: postgres-db
+  DB_PORT: 5432
+  TOPIC_PREFIX: pgserver
+  TOPIC: pgserver.bronze.transactions
+  GROUP_ID: datamart-debezium-transactions-group
+  AUTO_OFFSET_RESET: earliest
+  CONSUMER_BATCH_SIZE: 500
+  SLOT_NAME: debezium_transactions_slot
+  PUBLICATION_NAME: dbz_transactions_pub
+  AUTO_REGISTER_CONNECTOR: true
+
 # ── SMTP ────────────────────────────────────────────────────────────
 SMTP:
   HOST: email-smtp.us-east-1.amazonaws.com

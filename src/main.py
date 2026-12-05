@@ -9,11 +9,13 @@ from .db import repository as repo
 from .utils.helpers import setup_keyring, setup_logging
 from .jobs.sample_push_orders import SamplePushOrdersProcessor
 from .jobs.event_streaming_transactions_etl import EventStreamingTransactionsETL
+from .jobs.debezium_transactions_etl import DebeziumTransactionsETL
 
 # Registry of available job processors
 JOB_REGISTRY = {
     "SAMPLE_PUSH_ORDERS": SamplePushOrdersProcessor,
     "EVENT_STREAMING_TRANSACTIONS": EventStreamingTransactionsETL,
+    "DEBEZIUM_TRANSACTIONS_ETL": DebeziumTransactionsETL,
 }
 
 

@@ -79,6 +79,17 @@ def load_config(script_dir):
         'KAFKA_GROUP_ID', kafka_cfg.get('GROUP_ID', 'datamart-transactions-etl-group')
     )
 
+    # Add Kafka Connect (Debezium) config overrides from environment
+    kc_cfg = CONFIG.setdefault('KAFKA_CONNECT', {})
+    kc_cfg['URL'] = os.getenv('KAFKA_CONNECT_URL', kc_cfg.get('URL', 'http://localhost:8083'))
+    kc_cfg['TOPIC'] = os.getenv(
+        'KAFKA_CONNECT_TOPIC', kc_cfg.get('TOPIC', 'pgserver.bronze.transactions')
+    )
+    kc_cfg['GROUP_ID'] = os.getenv(
+        'KAFKA_CONNECT_GROUP_ID',
+        kc_cfg.get('GROUP_ID', 'datamart-debezium-transactions-group'),
+    )
+
     return CONFIG
 
 # Export global config variable

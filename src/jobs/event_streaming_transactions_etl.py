@@ -227,6 +227,7 @@ class EventStreamingTransactionsETL:
         )
         total_sent = 0
         batches = 0
+        idle_polls = 0
         try:
             last_updated_at, last_txn_id = self._get_initial_watermark(conn)
             self.logger.info(
@@ -246,10 +247,17 @@ class EventStreamingTransactionsETL:
                 conn.commit()
 
                 if not rows:
-                    if self.max_batches is not None and batches >= self.max_batches:
+                    idle_polls += 1
+                    if self.max_batches is not None and idle_polls >= 3:
+                        self.logger.info(
+                            "Producer caught up (idle_polls=%d); exiting bounded run.",
+                            idle_polls,
+                        )
                         break
                     self.stop_event.wait(self.poll_interval)
                     continue
+
+                idle_polls = 0
 
                 for row in rows:
                     record = _serialize_row(row)
@@ -317,9 +325,12 @@ class EventStreamingTransactionsETL:
                     idle_polls += 1
                     if (
                         self.max_batches is not None
-                        and batches >= self.max_batches
-                        and idle_polls >= 2
+                        and idle_polls >= 3
                     ):
+                        self.logger.info(
+                            "Consumer caught up (idle_polls=%d); exiting bounded run.",
+                            idle_polls,
+                        )
                         break
                     continue
 
