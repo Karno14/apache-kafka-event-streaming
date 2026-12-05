@@ -1,0 +1,65 @@
+# Local development configuration
+LOG_LEVEL: DEBUG
+LOG_FILE_PATH: logs/app.log
+APP_NAME: Delivery Region Audit Report
+APP_VERSION: 1.0.0
+DEBUG: true
+
+# ── Database (secrets in .env) ──────────────────────────────────────
+DB_HOST: 127.0.0.1
+DB_PORT: 1244
+DB_NAME: datamart_analytic
+DB_USER: auser
+DB_PASSWORD: ${DB_PASSWORD}
+
+# ── Database postgress ──────────────────────────────────────
+DB_HOST_POST: 127.0.0.1
+DB_PORT_POST: 5432
+DB_NAME_POST: belajar_db
+DB_USER_POST: postgres
+DB_PASSWORD_POST: ${DB_PASSWORD_POST}
+
+# ── Kafka ───────────────────────────────────────────────────────────
+KAFKA:
+  BOOTSTRAP_SERVERS: localhost:9094
+  TOPIC: bronze.transactions
+  GROUP_ID: datamart-transactions-etl-group
+  AUTO_OFFSET_RESET: earliest
+  PRODUCER_BATCH_SIZE: 1000
+  CONSUMER_BATCH_SIZE: 500
+  POLL_INTERVAL_SECONDS: 1.0
+
+# ── SMTP ────────────────────────────────────────────────────────────
+SMTP:
+  HOST: email-smtp.us-east-1.amazonaws.com
+  PORT: 587
+  USER: AKIAI2ANSQR7T6S3JBMQ
+  PASSWORD: ${SMTP_PASSWORD}
+  USE_TLS: true
+
+# ── Report defaults ─────────────────────────────────────────────────
+REPORT:
+  SCHEDULE_TYPE: daily          # daily / weekly / monthly
+  OUTPUT_FORMAT: xlsx           # xlsx / csv
+  FILE_PATH: ./data/reports
+  FILENAME_TEMPLATE: "Daily_Report_Delivery_By_${region}_${tgl}"
+  TEMP_PATH: ./temp
+
+# ── OneDrive / SharePoint ──────────────────────────────────────────
+# OAuth credentials (tenant_id, client_id, client_secret) are read
+# Drive path (DRIVE_ID, UPLOAD_FOLDER) are configured here per job.
+ONEDRIVE:
+  UPLOAD_CONFIG_NAME: config_upload_onedrive_finance   # (OAuth credentials)
+  TOKEN_CONFIG_NAME:  config_token_finance              # (access/refresh tokens)
+  DRIVE_ID: "b!g9DfpjQpq0G0J_MeEmnGZnfcRyAFHPlAuurHGlkiSuCQ9M5Vrr8cQra2tl6FhfoZ"
+  UPLOAD_FOLDER: "Projects/Report_Audit/Delivery"
+
+# ── Email ───────────────────────────────────────────────────────────
+EMAIL:
+  ENABLED: true
+  TEMPLATE_PATH: config/config/email_template.jinja2
+  # Recipients read from DB (config_process_switch) at runtime
+
+# ── Queries ─────────────────────────────────────────────────────────
+QUERIES:
+  MANIFEST_PATH: src/sql/manifest.json
